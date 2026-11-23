@@ -1,0 +1,37 @@
+{
+  "name": "@t4sty/cecile-euclid",
+  "version": "1.0.0",
+  "description": "Euclidean rhythm sequencer for Cécile: spreads N hits as evenly as possible over M steps",
+  "keywords": ["cecile-module", "euclidean", "rhythm", "sequencer", "audioworklet"],
+  "repository": "github:t4sty-it/cecile-euclid",
+  "type": "module",
+  "files": ["dist/processor.js"],
+  "scripts": {
+    "dev": "bun scripts/dev.ts",
+    "build": "bun build src/processor.ts --outfile dist/processor.js --format esm --target browser",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "bun run typecheck && bun test && bun run build"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.13",
+    "typescript": "^5.8.3"
+  },
+  "cecile": {
+    "api": 1,
+    "kind": "worklet",
+    "main": "dist/processor.js",
+    "processor": "euclid",
+    "category": "Control",
+    "params": [
+      { "name": "input", "type": "input", "dataType": "signal" },
+      { "name": "reset", "type": "input", "dataType": "signal" },
+      { "name": "steps", "type": "input", "dataType": "number", "value": 8, "min": 1, "max": 32 },
+      { "name": "density", "type": "input", "dataType": "number", "value": 3, "min": 0, "max": 32 },
+      { "name": "rotation", "type": "input", "dataType": "number", "value": 0, "min": -31, "max": 31 },
+      { "name": "output", "type": "output", "dataType": "signal" },
+      { "name": "inverted", "type": "output", "dataType": "signal" },
+      { "name": "cycle", "type": "output", "dataType": "signal" }
+    ]
+  }
+}
