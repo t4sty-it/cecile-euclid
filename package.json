@@ -1,8 +1,14 @@
 {
   "name": "@t4sty/cecile-euclid",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Euclidean rhythm sequencer for Cécile: spreads N hits as evenly as possible over M steps",
-  "keywords": ["cecile-module", "euclidean", "rhythm", "sequencer", "audioworklet"],
+  "keywords": [
+    "cecile-module",
+    "euclidean",
+    "rhythm",
+    "sequencer",
+    "audioworklet"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/t4sty-it/cecile-euclid.git"
@@ -11,7 +17,9 @@
     "access": "public"
   },
   "type": "module",
-  "files": ["dist/processor.js"],
+  "files": [
+    "dist/processor.js"
+  ],
   "scripts": {
     "dev": "bun scripts/dev.ts",
     "build": "bun build src/processor.ts --outfile dist/processor.js --format esm --target browser",
@@ -30,14 +38,55 @@
     "processor": "euclid",
     "category": "Control",
     "params": [
-      { "name": "input", "type": "input", "dataType": "signal" },
-      { "name": "reset", "type": "input", "dataType": "signal" },
-      { "name": "steps", "type": "input", "dataType": "number", "value": 8, "min": 1, "max": 32 },
-      { "name": "density", "type": "input", "dataType": "number", "value": 3, "min": 0, "max": 32 },
-      { "name": "rotation", "type": "input", "dataType": "number", "value": 0, "min": -31, "max": 31 },
-      { "name": "output", "type": "output", "dataType": "signal" },
-      { "name": "inverted", "type": "output", "dataType": "signal" },
-      { "name": "cycle", "type": "output", "dataType": "signal" }
+      {
+        "name": "input",
+        "type": "input",
+        "dataType": "signal"
+      },
+      {
+        "name": "reset",
+        "type": "input",
+        "dataType": "signal"
+      },
+      {
+        "name": "steps",
+        "type": "input",
+        "dataType": "number",
+        "value": 8,
+        "min": 1,
+        "max": 32
+      },
+      {
+        "name": "density",
+        "type": "input",
+        "dataType": "number",
+        "value": 3,
+        "min": 0,
+        "max": 32
+      },
+      {
+        "name": "rotation",
+        "type": "input",
+        "dataType": "number",
+        "value": 0,
+        "min": -31,
+        "max": 31
+      },
+      {
+        "name": "output",
+        "type": "output",
+        "dataType": "signal"
+      },
+      {
+        "name": "inverted",
+        "type": "output",
+        "dataType": "signal"
+      },
+      {
+        "name": "cycle",
+        "type": "output",
+        "dataType": "signal"
+      }
     ]
   }
 }
