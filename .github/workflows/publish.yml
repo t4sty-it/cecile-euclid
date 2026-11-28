@@ -34,9 +34,5 @@ jobs:
 
       # prepublishOnly runs typecheck, tests and build
       - name: Publish
+        # Authenticates via OIDC (npm trusted publishing), no token needed
         run: npm publish
-        env:
-          # Only needed for the very first publish (package not on npm yet).
-          # Once the trusted publisher is configured, delete the NPM_TOKEN secret:
-          # npm then authenticates via OIDC.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
