@@ -3,7 +3,13 @@
   "version": "1.0.0",
   "description": "Euclidean rhythm sequencer for Cécile: spreads N hits as evenly as possible over M steps",
   "keywords": ["cecile-module", "euclidean", "rhythm", "sequencer", "audioworklet"],
-  "repository": "github:t4sty-it/cecile-euclid",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/t4sty-it/cecile-euclid.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "files": ["dist/processor.js"],
   "scripts": {
