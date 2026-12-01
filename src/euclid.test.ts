@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { bjorklund, Euclid } from './euclid'
+import { bjorklund, Euclid, repeat } from './euclid'
 
 const str = (p: boolean[]) => p.map(x => (x ? 'x' : '.')).join('')
 
@@ -41,13 +41,27 @@ describe('bjorklund', () => {
   })
 })
 
+describe('repeat', () => {
+  test('fills the steps after each hit', () => {
+    expect(str(repeat(bjorklund(8, 3), 1))).toBe('x..x..x.')
+    expect(str(repeat(bjorklund(8, 3), 2))).toBe('xx.xx.xx')
+    expect(str(repeat(bjorklund(8, 3), 3))).toBe('xxxxxxxx')
+    expect(str(repeat(bjorklund(16, 3), 3))).toBe('xxx..xxx..xxx...')
+  })
+
+  test('wraps around the end of the pattern', () => {
+    expect(str(repeat(bjorklund(5, 2), 2))).toBe('xxxx.')
+    expect(str(repeat([false, false, true], 2))).toBe('x.x')
+  })
+})
+
 // one clock pulse per step: high for one sample, then low
-function run(e: Euclid, pulses: number, steps: number, density: number, rotation = 0) {
+function run(e: Euclid, pulses: number, steps: number, density: number, rotation = 0, repeats = 1) {
   let out = ''
   for (let i = 0; i < pulses; i++) {
-    e.tick(1, 0, steps, density, rotation)
+    e.tick(1, 0, steps, density, rotation, repeats)
     out += e.step.active ? 'x' : '.'
-    e.tick(0, 0, steps, density, rotation)
+    e.tick(0, 0, steps, density, rotation, repeats)
   }
   return out
 }
@@ -73,6 +87,14 @@ describe('Euclid', () => {
     expect(run(new Euclid(), 8, 8, 3, 1)).toBe('.x..x..x')
     expect(run(new Euclid(), 8, 8, 3, -1)).toBe('..x..x.x')
     expect(run(new Euclid(), 8, 8, 3, 9)).toBe('.x..x..x')
+  })
+
+  test('repeats fill the steps after each hit, rotated with the pattern', () => {
+    expect(run(new Euclid(), 8, 8, 3, 0, 2)).toBe('xx.xx.xx')
+    expect(run(new Euclid(), 8, 8, 3, 1, 2)).toBe('xxx.xx.x')
+    expect(run(new Euclid(), 8, 8, 3, 0, 0)).toBe('x..x..x.')
+    expect(run(new Euclid(), 8, 8, 3, 0, 1.6)).toBe('xx.xx.xx')
+    expect(run(new Euclid(), 8, 8, 3, 0, NaN)).toBe('x..x..x.')
   })
 
   test('first marks the start of each cycle', () => {

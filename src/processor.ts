@@ -10,7 +10,7 @@ class EuclidProcessor extends AudioWorkletProcessor {
     const clock = inputs[0]?.[0]
     const reset = inputs[1]?.[0]
     const [out, inv, cycle] = outputs
-    const { steps, density, rotation } = parameters
+    const { steps, density, rotation, repeats } = parameters
     const length = out?.[0]?.length ?? 128
     const step = this.euclid.step
 
@@ -21,6 +21,7 @@ class EuclidProcessor extends AudioWorkletProcessor {
         steps.length > 1 ? steps[i] : steps[0],
         density.length > 1 ? density[i] : density[0],
         rotation.length > 1 ? rotation[i] : rotation[0],
+        repeats.length > 1 ? repeats[i] : repeats[0],
       )
 
       write(out, i, high && step.active ? 1 : 0)

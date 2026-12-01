@@ -27,10 +27,11 @@ function block(clock: number[], reset: number[] = []) {
   return { inputs: [[pad(clock)], [pad(reset)]], outputs }
 }
 
-const params = (steps: number, density: number, rotation: number) => ({
+const params = (steps: number, density: number, rotation: number, repeats = 1) => ({
   steps: Float32Array.of(steps),
   density: Float32Array.of(density),
   rotation: Float32Array.of(rotation),
+  repeats: Float32Array.of(repeats),
 })
 
 test('registers under the manifest name', () => {
@@ -70,4 +71,12 @@ test('survives a disconnected clock', () => {
   const outputs = [0, 1, 2].map(() => [new Float32Array(BLOCK)])
   expect(p.process([[], []], outputs, params(8, 3, 0))).toBe(true)
   expect(outputs[0][0].every(x => x == 0)).toBe(true)
+})
+
+test('fills the steps after each hit with repeats', () => {
+  const p = new Ctor()
+  const clock = Array.from({ length: 32 }, (_, i) => (i % 4 < 2 ? 1 : 0))
+  const { inputs, outputs } = block(clock)
+  p.process(inputs, outputs, params(8, 3, 0, 2))
+  expect(Array.from({ length: 8 }, (_, s) => outputs[0][0][s * 4]).join('')).toBe('11011011')
 })

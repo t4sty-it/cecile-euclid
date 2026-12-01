@@ -21,8 +21,9 @@ clock @bpm=480 > euclid:kick @steps=16 @density=5 > ahr @release=0.1 > gain{ $:v
 | `steps` | Length of the pattern, 1 to 32. |
 | `density` | Hits in the pattern, 0 to `steps`. |
 | `rotation` | Shifts the pattern later by this many steps: E(3,8) rotated by 1 is `.x..x..x`. Negative values shift it earlier. |
+| `repeats` | How many steps each hit fills, 1 to `steps`: E(3,8) with 2 repeats is `xx.xx.xx`. Steps past the end of the pattern wrap around to its start. |
 
-`steps`, `density` and `rotation` can be patched as well as turned. They're rounded to the
+`steps`, `density`, `rotation` and `repeats` can be patched as well as turned. They're rounded to the
 nearest integer and read on each clock edge, so modulating them never cuts a gate short.
 
 ## Outlets

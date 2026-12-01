@@ -25,6 +25,18 @@ export function bjorklund(steps: number, pulses: number): boolean[] {
   return a.concat(b).flat()
 }
 
+// Extends every hit over the `repeats - 1` steps after it, wrapping around
+// the end of the pattern: E(3,8) = x..x..x. with 2 repeats is xx.xx.xx
+export function repeat(pattern: boolean[], repeats: number): boolean[] {
+  const n = pattern.length
+  const out = pattern.slice()
+  pattern.forEach((hit, i) => {
+    if (!hit) return
+    for (let j = 1; j < repeats && j < n; j++) out[(i + j) % n] = true
+  })
+  return out
+}
+
 const mod = (x: number, n: number) => ((x % n) + n) % n
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), hi)
@@ -44,34 +56,37 @@ export class Euclid {
 
   private steps = 0
   private pulses = -1
+  private repeats = 0
   private pattern: boolean[] = []
 
   readonly step: Step = { active: false, first: false }
 
-  // Feed one sample. Steps, density and rotation are read on each clock edge,
+  // Feed one sample. Steps, density, rotation and repeats are read on each clock edge,
   // so modulating them never cuts a gate in half. Returns whether the clock
   // is high: the outputs are gates of the clock, not of the whole step.
-  tick(clock: number, reset: number, steps: number, density: number, rotation: number): boolean {
+  tick(clock: number, reset: number, steps: number, density: number, rotation: number, repeats = 1): boolean {
     const resetHigh = reset > 0.5
     if (resetHigh && !this.resetHigh) this.position = -1
     this.resetHigh = resetHigh
 
     const clockHigh = clock > 0.5
-    if (clockHigh && !this.clockHigh) this.advance(steps, density, rotation)
+    if (clockHigh && !this.clockHigh) this.advance(steps, density, rotation, repeats)
     this.clockHigh = clockHigh
 
     return clockHigh
   }
 
-  private advance(steps: number, density: number, rotation: number) {
+  private advance(steps: number, density: number, rotation: number, repeats: number) {
     const n = clamp(Math.round(steps) || 1, 1, MAX_STEPS)
     const k = clamp(Math.round(density) || 0, 0, n)
     const r = Math.round(rotation) || 0
+    const m = clamp(Math.round(repeats) || 1, 1, n)
 
-    if (n != this.steps || k != this.pulses) {
-      this.pattern = bjorklund(n, k)
+    if (n != this.steps || k != this.pulses || m != this.repeats) {
+      this.pattern = repeat(bjorklund(n, k), m)
       this.steps = n
       this.pulses = k
+      this.repeats = m
     }
 
     this.position = (this.position + 1) % n
