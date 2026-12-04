@@ -23,15 +23,16 @@ const BLOCK = 128
 
 function block(clock: number[], reset: number[] = []) {
   const pad = (xs: number[]) => Float32Array.from({ length: BLOCK }, (_, i) => xs[i] ?? 0)
-  const outputs = [0, 1, 2].map(() => [new Float32Array(BLOCK), new Float32Array(BLOCK)])
+  const outputs = [0, 1, 2, 3].map(() => [new Float32Array(BLOCK), new Float32Array(BLOCK)])
   return { inputs: [[pad(clock)], [pad(reset)]], outputs }
 }
 
-const params = (steps: number, density: number, rotation: number, repeats = 1) => ({
+const params = (steps: number, density: number, rotation: number, repeats = 1, accents = 0) => ({
   steps: Float32Array.of(steps),
   density: Float32Array.of(density),
   rotation: Float32Array.of(rotation),
   repeats: Float32Array.of(repeats),
+  accents: Float32Array.of(accents),
 })
 
 test('registers under the manifest name', () => {
@@ -48,8 +49,8 @@ test('gates the clock on hits, rests and cycle starts', () => {
 
   const read = (o: number) => Array.from({ length: 8 }, (_, s) => outputs[o][0][s * 4]).join('')
   expect(read(0)).toBe('10001000')
-  expect(read(1)).toBe('01110111')
-  expect(read(2)).toBe('10001000')
+  expect(read(2)).toBe('01110111')
+  expect(read(3)).toBe('10001000')
   // follows the clock's pulse width, on every channel
   expect(Array.from(outputs[0][1].slice(0, 4))).toEqual([1, 1, 0, 0])
 })
@@ -68,7 +69,7 @@ test('keeps its position across blocks and resets', () => {
 
 test('survives a disconnected clock', () => {
   const p = new Ctor()
-  const outputs = [0, 1, 2].map(() => [new Float32Array(BLOCK)])
+  const outputs = [0, 1, 2, 3].map(() => [new Float32Array(BLOCK)])
   expect(p.process([[], []], outputs, params(8, 3, 0))).toBe(true)
   expect(outputs[0][0].every(x => x == 0)).toBe(true)
 })
@@ -79,4 +80,15 @@ test('fills the steps after each hit with repeats', () => {
   const { inputs, outputs } = block(clock)
   p.process(inputs, outputs, params(8, 3, 0, 2))
   expect(Array.from({ length: 8 }, (_, s) => outputs[0][0][s * 4]).join('')).toBe('11011011')
+})
+
+test('gates the clock on accented hits', () => {
+  const p = new Ctor()
+  const clock = Array.from({ length: 32 }, (_, i) => (i % 4 < 2 ? 1 : 0))
+  const { inputs, outputs } = block(clock)
+  p.process(inputs, outputs, params(8, 5, 0, 1, 2))
+  const read = (o: number) => Array.from({ length: 8 }, (_, s) => outputs[o][0][s * 4]).join('')
+  expect(read(0)).toBe('10110110')
+  expect(read(1)).toBe('10010000')
+  expect(Array.from(outputs[1][1].slice(0, 4))).toEqual([1, 1, 0, 0])
 })

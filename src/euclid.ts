@@ -37,6 +37,15 @@ export function repeat(pattern: boolean[], repeats: number): boolean[] {
   return out
 }
 
+// Spreads `accents` as evenly as possible over the hits of `pattern`, with
+// the same algorithm: E(5,8) = x.xx.xx. with 2 accents is accented on x..x....
+export function accent(pattern: boolean[], accents: number): boolean[] {
+  const hits = pattern.filter(Boolean).length
+  const spread = bjorklund(hits, accents)
+  let j = 0
+  return pattern.map(hit => hit && spread[j++])
+}
+
 const mod = (x: number, n: number) => ((x % n) + n) % n
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), hi)
@@ -46,6 +55,8 @@ export interface Step {
   active: boolean
   // the current step is the first of the pattern
   first: boolean
+  // the current step is an accented hit
+  accent: boolean
 }
 
 export class Euclid {
@@ -57,41 +68,50 @@ export class Euclid {
   private steps = 0
   private pulses = -1
   private repeats = 0
+  private accents = -1
   private pattern: boolean[] = []
+  private accented: boolean[] = []
 
-  readonly step: Step = { active: false, first: false }
+  readonly step: Step = { active: false, first: false, accent: false }
 
-  // Feed one sample. Steps, density, rotation and repeats are read on each clock edge,
+  // Feed one sample. Steps, density, rotation, repeats and accents are read on each clock edge,
   // so modulating them never cuts a gate in half. Returns whether the clock
   // is high: the outputs are gates of the clock, not of the whole step.
-  tick(clock: number, reset: number, steps: number, density: number, rotation: number, repeats = 1): boolean {
+  tick(clock: number, reset: number, steps: number, density: number, rotation: number, repeats = 1, accents = 0): boolean {
     const resetHigh = reset > 0.5
     if (resetHigh && !this.resetHigh) this.position = -1
     this.resetHigh = resetHigh
 
     const clockHigh = clock > 0.5
-    if (clockHigh && !this.clockHigh) this.advance(steps, density, rotation, repeats)
+    if (clockHigh && !this.clockHigh) this.advance(steps, density, rotation, repeats, accents)
     this.clockHigh = clockHigh
 
     return clockHigh
   }
 
-  private advance(steps: number, density: number, rotation: number, repeats: number) {
+  private advance(steps: number, density: number, rotation: number, repeats: number, accents: number) {
     const n = clamp(Math.round(steps) || 1, 1, MAX_STEPS)
     const k = clamp(Math.round(density) || 0, 0, n)
     const r = Math.round(rotation) || 0
     const m = clamp(Math.round(repeats) || 1, 1, n)
+    const a = clamp(Math.round(accents) || 0, 0, k)
 
-    if (n != this.steps || k != this.pulses || m != this.repeats) {
-      this.pattern = repeat(bjorklund(n, k), m)
+    if (n != this.steps || k != this.pulses || m != this.repeats || a != this.accents) {
+      const hits = bjorklund(n, k)
+      this.pattern = repeat(hits, m)
+      // only the distributed hits are accented, not the steps that repeats fills
+      this.accented = accent(hits, a)
       this.steps = n
       this.pulses = k
       this.repeats = m
+      this.accents = a
     }
 
     this.position = (this.position + 1) % n
     // a positive rotation delays the pattern: E(3,8) rotated by 1 is .x..x..x
-    this.step.active = this.pattern[mod(this.position - r, n)]
+    const i = mod(this.position - r, n)
+    this.step.active = this.pattern[i]
+    this.step.accent = this.accented[i]
     this.step.first = this.position == 0
   }
 }

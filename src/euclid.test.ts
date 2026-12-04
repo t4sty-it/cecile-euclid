@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { bjorklund, Euclid, repeat } from './euclid'
+import { accent, bjorklund, Euclid, repeat } from './euclid'
 
 const str = (p: boolean[]) => p.map(x => (x ? 'x' : '.')).join('')
 
@@ -55,13 +55,23 @@ describe('repeat', () => {
   })
 })
 
+describe('accent', () => {
+  test('spreads the accents over the hits', () => {
+    expect(str(accent(bjorklund(8, 5), 0))).toBe('........')
+    expect(str(accent(bjorklund(8, 5), 2))).toBe('x..x....')
+    expect(str(accent(bjorklund(8, 5), 3))).toBe('x..x..x.')
+    expect(str(accent(bjorklund(8, 5), 5))).toBe('x.xx.xx.')
+    expect(str(accent(bjorklund(16, 4), 2))).toBe('x.......x.......')
+  })
+})
+
 // one clock pulse per step: high for one sample, then low
-function run(e: Euclid, pulses: number, steps: number, density: number, rotation = 0, repeats = 1) {
+function run(e: Euclid, pulses: number, steps: number, density: number, rotation = 0, repeats = 1, accents = 0) {
   let out = ''
   for (let i = 0; i < pulses; i++) {
-    e.tick(1, 0, steps, density, rotation, repeats)
-    out += e.step.active ? 'x' : '.'
-    e.tick(0, 0, steps, density, rotation, repeats)
+    e.tick(1, 0, steps, density, rotation, repeats, accents)
+    out += e.step.accent ? 'X' : e.step.active ? 'x' : '.'
+    e.tick(0, 0, steps, density, rotation, repeats, accents)
   }
   return out
 }
@@ -95,6 +105,16 @@ describe('Euclid', () => {
     expect(run(new Euclid(), 8, 8, 3, 0, 0)).toBe('x..x..x.')
     expect(run(new Euclid(), 8, 8, 3, 0, 1.6)).toBe('xx.xx.xx')
     expect(run(new Euclid(), 8, 8, 3, 0, NaN)).toBe('x..x..x.')
+  })
+
+  test('accents the distributed hits, rotated with the pattern', () => {
+    expect(run(new Euclid(), 8, 8, 5, 0, 1, 2)).toBe('X.xX.xx.')
+    expect(run(new Euclid(), 8, 8, 5, 1, 1, 2)).toBe('.X.xX.xx')
+    // the steps filled by repeats aren't accented
+    expect(run(new Euclid(), 8, 8, 3, 0, 2, 1)).toBe('Xx.xx.xx')
+    // clamped to the hits
+    expect(run(new Euclid(), 8, 8, 3, 0, 1, 10)).toBe('X..X..X.')
+    expect(run(new Euclid(), 8, 8, 3, 0, 1, NaN)).toBe('x..x..x.')
   })
 
   test('first marks the start of each cycle', () => {

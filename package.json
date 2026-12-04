@@ -65,6 +65,14 @@
         "max": 32
       },
       {
+        "name": "accents",
+        "type": "input",
+        "dataType": "number",
+        "value": 0,
+        "min": 0,
+        "max": 32
+      },
+      {
         "name": "rotation",
         "type": "input",
         "dataType": "number",
@@ -82,6 +90,11 @@
       },
       {
         "name": "output",
+        "type": "output",
+        "dataType": "signal"
+      },
+      {
+        "name": "accent",
         "type": "output",
         "dataType": "signal"
       },

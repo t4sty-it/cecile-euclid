@@ -20,20 +20,22 @@ clock @bpm=480 > euclid:kick @steps=16 @density=5 > ahr @release=0.1 > gain{ $:v
 | `reset` | A rising edge makes the next clock pulse play step 0. |
 | `steps` | Length of the pattern, 1 to 32. |
 | `density` | Hits in the pattern, 0 to `steps`. |
+| `accents` | Accented hits, 0 to `density`, spread as evenly as possible over the hits: E(5,8) `x.xx.xx.` with 2 accents is accented on `x..x....`. Only the distributed hits are accented, not the steps `repeats` fills. |
 | `rotation` | Shifts the pattern later by this many steps: E(3,8) rotated by 1 is `.x..x..x`. Negative values shift it earlier. |
 | `repeats` | How many steps each hit fills, 1 to `steps`: E(3,8) with 2 repeats is `xx.xx.xx`. Steps past the end of the pattern wrap around to its start. |
 
-`steps`, `density`, `rotation` and `repeats` can be patched as well as turned. They're rounded to the
+`steps`, `density`, `accents`, `rotation` and `repeats` can be patched as well as turned. They're rounded to the
 nearest integer and read on each clock edge, so modulating them never cuts a gate short.
 
 ## Outlets
 
-All three outlets let the clock through (1 while it's high, 0 otherwise), so their gates
+All four outlets let the clock through (1 while it's high, 0 otherwise), so their gates
 are as long as the clock's `pulseWidth`:
 
 | Name | Open on |
 |------|---------|
 | `output` | the hits. |
+| `accent` | the accented hits, which also open `output`: patch it to a VCA or an envelope's level to play them louder. |
 | `inverted` | the rests. |
 | `cycle` | the first step of each cycle, to sync or chain other sequencers. |
 
